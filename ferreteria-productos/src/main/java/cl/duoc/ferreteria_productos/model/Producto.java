@@ -18,8 +18,11 @@ public class Producto {
   @Column(nullable = false, length = 100)
   private String nombre;
 
-  @Column(nullable = false, length = 50)
+  @Column(nullable = false, length = 80)
   private String categoria;
+
+  @Column(name = "categoria_id")
+  private Long categoriaId;
 
   @Column(nullable = false, precision = 14, scale = 2)
   private BigDecimal precio;
