@@ -4,6 +4,7 @@ import cl.duoc.ferreteria_categorias.dto.CategoriaRequest;
 import cl.duoc.ferreteria_categorias.model.Categoria;
 import cl.duoc.ferreteria_categorias.service.CategoriaService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,7 @@ public class CategoriaController {
     }
 
     @Operation(summary = "Listar solo categorías activas (tienda)")
+    @SecurityRequirements
     @GetMapping("/activas")
     public List<Categoria> listarActivas() {
         return service.listarActivas();

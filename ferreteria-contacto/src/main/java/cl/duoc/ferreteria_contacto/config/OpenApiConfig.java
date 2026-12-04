@@ -16,8 +16,8 @@ public class OpenApiConfig {
 
         return new OpenAPI()
                 .info(new Info()
-                        .title("Sonido Vivo - API de Contacto")
-                        .description("Microservicio encargado de gestionar los mensajes de contacto de Sonido Vivo.")
+                        .title("Ferretería Los Maestros - Contacto")
+                        .description("Recepción de mensajes de contacto y gestión administrativa.")
                         .version("1.0.0"))
                 .components(new Components()
                         .addSecuritySchemes("bearerAuth",

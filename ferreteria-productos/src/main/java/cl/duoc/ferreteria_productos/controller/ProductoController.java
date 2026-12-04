@@ -4,6 +4,7 @@ import cl.duoc.ferreteria_productos.dto.ProductoRequest;
 import cl.duoc.ferreteria_productos.model.Producto;
 import cl.duoc.ferreteria_productos.service.ProductoService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -24,6 +25,7 @@ public class ProductoController {
     }
 
     @Operation(summary = "Listar productos", description = "Filtro opcional por nombre o categoría.")
+    @SecurityRequirements
     @GetMapping
     public ResponseEntity<List<Producto>> listar(@RequestParam(required = false) String filtro) {
         if (filtro != null && !filtro.isBlank()) {
@@ -33,6 +35,7 @@ public class ProductoController {
     }
 
     @Operation(summary = "Consultar un producto por ID")
+    @SecurityRequirements
     @GetMapping("/{id}")
     public ResponseEntity<Producto> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(service.buscar(id));

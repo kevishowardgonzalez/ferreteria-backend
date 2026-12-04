@@ -5,6 +5,7 @@ import cl.duoc.ferreteria_foro.dto.PublicacionRequest;
 import cl.duoc.ferreteria_foro.model.Publicacion;
 import cl.duoc.ferreteria_foro.service.ForoService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -26,12 +27,14 @@ public class ForoController {
     }
 
     @Operation(summary = "Listar publicaciones (Público)")
+    @SecurityRequirements
     @GetMapping
     public List<Publicacion> listar() {
         return service.listar();
     }
 
     @Operation(summary = "Ver detalle de una publicación (Público)")
+    @SecurityRequirements
     @GetMapping("/{id}")
     public Publicacion buscar(@PathVariable Long id) {
         return service.buscar(id);
