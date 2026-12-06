@@ -1,5 +1,6 @@
 package cl.duoc.ferreteria_carrito.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,7 +10,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "carrito_items")
+@Table(name = "carrito_items", uniqueConstraints = @UniqueConstraint(
+        name = "uq_carrito_usuario_producto", columnNames = {"usuario_correo", "producto_id"}))
 public class CarritoItem {
 
     @Id
@@ -33,4 +35,9 @@ public class CarritoItem {
 
     @Column(name = "imagen_url", length = 500)
     private String imagenUrl;
+
+    @Version
+    @JsonIgnore
+    @Column(nullable = false)
+    private Long version;
 }

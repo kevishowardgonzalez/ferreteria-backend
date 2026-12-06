@@ -29,14 +29,17 @@ public class CarritoController {
         return service.obtenerCarrito(auth.getName());
     }
 
-    @Operation(summary = "Agregar producto al carrito")
+    @Operation(summary = "Agregar producto al carrito propio",
+            description = "Suma la cantidad. Consulta el precio en Productos y el saldo en Inventario. "
+                    + "No realiza reservas ni ventas. Puede responder 400, 401, 404, 409, 502 o 503.")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CarritoItem agregar(@Valid @RequestBody CarritoItemRequest request, Authentication auth) {
         return service.agregarOActualizar(auth.getName(), request);
     }
 
-    @Operation(summary = "Actualizar cantidad de un producto en el carrito")
+    @Operation(summary = "Reemplazar la cantidad de un producto del carrito propio",
+            description = "Recibe cantidad positiva en la URL y revalida precio y stock antes de guardar.")
     @PutMapping("/{productoId}")
     public CarritoItem actualizarCantidad(@PathVariable Long productoId, @RequestParam Integer cantidad,
             Authentication auth) {
