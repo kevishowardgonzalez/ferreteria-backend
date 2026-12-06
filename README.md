@@ -664,6 +664,9 @@ compras y boletas, incluido el descuento de existencias al confirmar una compra.
 
 ## 11. Swagger y documentación de API
 
+El [contrato de Carrito](docs/carrito-api.md) documenta sus rutas, la consulta de
+precios y existencias oficiales, y la verificación de unicidad en bases existentes.
+
 Cada microservicio cuenta con documentación mediante Swagger UI y OpenAPI.
 
 Las direcciones locales son:
