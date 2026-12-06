@@ -12,7 +12,8 @@ import org.springframework.context.annotation.Configuration;
         info = @Info(
                 title = "Ferretería Los Maestros - Productos Service",
                 version = "1.0",
-                description = "Microservicio para la gestión del catálogo de productos y stock"
+                description = "Catálogo de productos y precios. Consultas públicas y gestión por ADMIN. "
+                        + "Las existencias oficiales se consultan en Inventario."
         ),
         security = @SecurityRequirement(name = "bearerAuth")
 )

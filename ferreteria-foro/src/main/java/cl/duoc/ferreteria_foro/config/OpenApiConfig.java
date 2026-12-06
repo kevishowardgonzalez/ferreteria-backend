@@ -10,9 +10,9 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @OpenAPIDefinition(
         info = @Info(
-                title = "Ferretería Los Maestros - Auth Service",
+                title = "Ferretería Los Maestros - Foro",
                 version = "1.0",
-                description = "Microservicio de autenticación, registro y emisión/renovación de tokens JWT"
+                description = "Consulta de publicaciones, participación y moderación del foro."
         ),
         security = @SecurityRequirement(name = "bearerAuth")
 )
