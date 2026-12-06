@@ -1,12 +1,13 @@
 package cl.duoc.ferreteria_boletas.controller;
 
-import cl.duoc.ferreteria_boletas.dto.BoletaRequest;
+import cl.duoc.ferreteria_boletas.dto.CompraRequest;
+import cl.duoc.ferreteria_boletas.dto.CompraResponse;
 import cl.duoc.ferreteria_boletas.model.Boleta;
 import cl.duoc.ferreteria_boletas.service.BoletaService;
+import cl.duoc.ferreteria_boletas.service.CompraService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -19,9 +20,11 @@ import java.util.List;
 public class BoletaController {
 
     private final BoletaService service;
+    private final CompraService compras;
 
-    public BoletaController(BoletaService service) {
+    public BoletaController(BoletaService service, CompraService compras) {
         this.service = service;
+        this.compras = compras;
     }
 
     @Operation(summary = "Listar todas las boletas (ADMIN o VENDEDOR)")
@@ -42,15 +45,17 @@ public class BoletaController {
         return service.buscar(id);
     }
 
-    @Operation(summary = "Emitir nueva boleta")
+    @Operation(summary = "Confirmar compra o recuperar un intento",
+            description = "Reutilice operacionId al reintentar. 201: emitida, 200: recuperada, "
+                    + "202: recuperación pendiente, 409: rechazada, 503: dependencia no disponible.")
     @PostMapping
-    public ResponseEntity<Boleta> emitir(@Valid @RequestBody BoletaRequest request, Authentication auth) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.emitir(auth.getName(), request));
+    public ResponseEntity<CompraResponse> emitir(@Valid @RequestBody CompraRequest request, Authentication auth) {
+        return compras.comprar(request.operacionId(), auth.getName());
     }
 
     @Operation(summary = "Anular boleta (ADMIN o VENDEDOR)")
     @PutMapping("/{id}/anular")
-    public Boleta anular(@PathVariable Long id) {
-        return service.anular(id);
+    public ResponseEntity<?> anular(@PathVariable Long id) {
+        return compras.anular(id);
     }
 }

@@ -65,4 +65,13 @@ public class CarritoService {
     public void vaciarCarrito(String correo) {
         repository.deleteByUsuarioCorreoIgnoreCase(correo);
     }
+
+    @Transactional
+    public void limpiarCompra(String correo, List<LineaComprada> lineas) {
+        for (var linea : lineas) {
+            repository.eliminarSiCoincide(correo, linea.id(), linea.version());
+        }
+    }
+
+    public record LineaComprada(Long id, Long version) {}
 }

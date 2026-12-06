@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
@@ -32,4 +33,12 @@ public class MovimientoInventario {
 
     @Column(nullable = false)
     private LocalDateTime fecha = LocalDateTime.now();
+
+    @Column(name = "operacion_compra_id")
+    private UUID operacionCompraId;
+
+    public MovimientoInventario(Long id, Long productoId, String tipo, Integer cantidad, String motivo,
+                               LocalDateTime fecha) {
+        this(id, productoId, tipo, cantidad, motivo, fecha, null);
+    }
 }
