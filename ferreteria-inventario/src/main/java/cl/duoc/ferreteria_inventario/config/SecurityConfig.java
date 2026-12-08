@@ -5,12 +5,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -45,16 +43,16 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/inventario/producto/{productoId}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/inventario/producto/{productoId}").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/inventario/producto/{productoId}/movimientos").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/inventario").hasAnyRole("ADMIN", "VENDEDOR")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/inventario", "/api/v1/inventario/movimientos").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/inventario").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/inventario/movimientos").hasAnyRole("ADMIN", "VENDEDOR")
                         .anyRequest().denyAll()
                 )
                 .exceptionHandling(e -> e
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
-                        .accessDeniedHandler((request, response, ex) ->
-                                response.setStatus(HttpStatus.FORBIDDEN.value()))
+                        .authenticationEntryPoint((request, response, error) -> ErrorSeguridad.noAutenticado(response))
+                        .accessDeniedHandler((request, response, error) -> ErrorSeguridad.sinPermiso(response))
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

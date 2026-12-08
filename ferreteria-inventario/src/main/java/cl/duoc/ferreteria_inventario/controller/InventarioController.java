@@ -14,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/v1/inventario")
@@ -32,9 +34,8 @@ public class InventarioController {
         return service.listar();
     }
 
-    @Operation(summary = "Consultar stock de un producto (público)",
+    @Operation(summary = "Consultar stock de un producto (JWT o lectura interna)",
             description = "Devuelve la ficha, incluso con saldo cero. Devuelve 404 si el producto no tiene ficha.")
-    @SecurityRequirements
     @GetMapping("/producto/{productoId}")
     public InventarioItem buscarPorProducto(@PathVariable Long productoId) {
         return service.buscarPorProducto(productoId);
@@ -54,11 +55,15 @@ public class InventarioController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.registrarProducto(request));
     }
 
-    @Operation(summary = "Registrar entrada, salida o ajuste de stock (ADMIN)",
+    @Operation(summary = "Registrar entrada o salida (ADMIN o VENDEDOR) y ajuste (ADMIN)",
             description = "ENTRADA y SALIDA requieren cantidad positiva. AJUSTE fija el saldo y admite cero. "
                     + "200 con la ficha actualizada, 400 por datos inválidos o saldo insuficiente, 404 si falta la ficha.")
     @PostMapping("/movimientos")
-    public InventarioItem registrarMovimiento(@Valid @RequestBody MovimientoRequest request) {
-        return service.registrarMovimiento(request);
+    public InventarioItem registrarMovimiento(@Valid @RequestBody MovimientoRequest request, Authentication auth) {
+        if ("AJUSTE".equalsIgnoreCase(request.getTipo().trim())
+                && auth.getAuthorities().stream().noneMatch(rol -> "ROLE_ADMIN".equals(rol.getAuthority()))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo ADMIN puede ajustar el saldo");
+        }
+        return service.registrarMovimiento(request, auth.getName());
     }
 }

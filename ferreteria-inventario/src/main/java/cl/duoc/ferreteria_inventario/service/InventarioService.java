@@ -76,7 +76,7 @@ public class InventarioService {
     }
 
     @Transactional
-    public InventarioItem registrarMovimiento(MovimientoRequest req) {
+    public InventarioItem registrarMovimiento(MovimientoRequest req, String responsable) {
         InventarioItem item = inventarioRepo.findForUpdateByProductoId(req.getProductoId())
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Inventario no encontrado para producto: " + req.getProductoId()));
@@ -104,13 +104,15 @@ public class InventarioService {
         }
 
         item.setUltimaActualizacion(LocalDateTime.now());
-        movimientoRepo.save(new MovimientoInventario(
+        var movimiento = new MovimientoInventario(
                 null,
                 req.getProductoId(),
                 tipo,
                 req.getCantidad(),
                 req.getMotivo() != null ? req.getMotivo().trim() : "",
-                LocalDateTime.now()));
+                LocalDateTime.now());
+        movimiento.setResponsable(responsable);
+        movimientoRepo.save(movimiento);
         return inventarioRepo.save(item);
     }
 }

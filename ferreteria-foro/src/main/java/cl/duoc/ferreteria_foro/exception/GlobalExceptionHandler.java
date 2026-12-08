@@ -1,14 +1,22 @@
 package cl.duoc.ferreteria_foro.exception;
 
 import java.util.Map;
+import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResponseStatusException.class)
+    ResponseEntity<Map<String, String>> estadoRest(ResponseStatusException e) {
+        return ResponseEntity.status(e.getStatusCode())
+                .body(Map.of("mensaje", Objects.requireNonNullElse(e.getReason(), "Solicitud rechazada")));
+    }
 
     @ExceptionHandler(RecursoNoEncontradoException.class)
     ResponseEntity<Map<String, String>> noEncontrado(RecursoNoEncontradoException e) {

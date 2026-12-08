@@ -375,18 +375,17 @@ Recibe y administra los mensajes enviados desde el formulario de contacto.
 
 | Método | Endpoint | Acceso |
 |---|---|---|
-| GET | `/api/v1/contacto` | ADMIN / VENDEDOR |
-| GET | `/api/v1/contacto/{id}` | ADMIN / VENDEDOR |
-| POST | `/api/v1/contacto` | Público |
-| PUT | `/api/v1/contacto/{id}/responder` | ADMIN / VENDEDOR |
-| DELETE | `/api/v1/contacto/{id}` | ADMIN |
+| GET | `/api/contactos` y `/api/contactos/{id}` | ADMIN |
+| POST | `/api/contactos` | ADMIN / VENDEDOR / CLIENTE |
+| PUT | `/api/contactos/{id}` | ADMIN |
+| DELETE | `/api/contactos/{id}` | ADMIN |
 
 **Ejemplo de solicitud POST:**
 
 ```json
 {
   "nombre": "Maestro Constructor",
-  "correo": "cliente@gmail.com",
+  "correo": "cliente@example.test",
   "asunto": "Cotización de herramientas eléctricas",
   "mensaje": "Necesito cotizar 5 taladros percutores para obra en La Serena."
 }
@@ -442,9 +441,9 @@ Los usuarios tienen diferentes permisos dependiendo de su rol.
 | Rol | Permisos |
 |---|---|
 | ADMIN | Puede administrar todos los módulos del sistema. |
-| VENDEDOR | Puede gestionar productos, categorías, inventario, boletas y mensajes de contacto. |
+| VENDEDOR | Consulta catálogo, inventario, pedidos y ventas. Registra entradas y salidas y gestiona los estados logísticos y las anulaciones admitidas. |
 | CLIENTE | Puede utilizar el carrito, consultar sus compras y participar en el foro. |
-| Público | Puede consultar información pública y enviar mensajes de contacto. |
+| Visitante | Puede registrarse e iniciar sesión. |
 
 ### ¿Cómo funciona el inicio de sesión?
 
@@ -631,17 +630,17 @@ Rutas relativas a `/api/v1/inventario` (puerto 8086).
 | Método y ruta | ADMIN | VENDEDOR | CLIENTE | Visitante |
 |---|---|---|---|---|
 | GET `/` (sin barra final en la URL) | Sí | Sí | 403 | 401 |
-| GET `/producto/{productoId}` | Sí | Sí | Sí | Sí |
+| GET `/producto/{productoId}` | Sí | Sí | Sí | 401 |
 | GET `/producto/{productoId}/movimientos` | Sí | 403 | 403 | 401 |
 | POST al prefijo base | Sí | 403 | 403 | 401 |
-| POST `/movimientos` | Sí | 403 | 403 | 401 |
+| POST `/movimientos` | Sí | ENTRADA y SALIDA | 403 | 401 |
 
 El alta recibe `productoId`, `productoSku`, `productoNombre`, `stockActual` y
 `stockMinimo` opcional (5 por defecto). Responde 201, 400 para datos inválidos
 o duplicados, 404 si no existe el producto, 409 si está retirado, 502 si Productos
 responde con datos inválidos y 503 si el servicio no está disponible.
 Un movimiento recibe `productoId`, `tipo`, `cantidad` y
-`motivo` opcional. ENTRADA y SALIDA requieren una cantidad positiva. AJUSTE
+`motivo` obligatorio. ENTRADA y SALIDA requieren una cantidad positiva. AJUSTE
 establece un saldo absoluto y admite cero. El éxito devuelve 200 con la ficha.
 
 `InventarioItem.stockActual` es la fuente oficial de existencias.
@@ -651,7 +650,7 @@ solicitudes independientes y permite recuperar fichas pendientes.
 
 El equipo autorizó dos técnicas adicionales a las guías revisadas. Inventario
 usa bloqueo pesimista JPA por ficha para actualizar saldo e historial en una
-transacción local, y usa `RestClient` de Spring para consultar el GET público
+transacción local, y usa `RestClient` de Spring para consultar el GET interno autenticado
 de Productos antes del alta. La consulta no forma una transacción distribuida.
 Un producto podría retirarse entre la consulta y el alta, y conservaría su
 identificador por la baja lógica.
@@ -823,19 +822,21 @@ El proyecto busca aplicar los conocimientos adquiridos durante la asignatura, tr
 - Usuarios reenvía el Bearer a Auth, que es la fuente de verdad. El perfil se
   resuelve por identidad JWT. El cambio de nombre y apellido conserva el
   correo y el RUN. El alta valida duplicados, correo y longitud, y guarda
-  BCrypt. El RUN conserva la regla previa de obligatoriedad, normalización y
-  unicidad. La validación del dígito verificador requiere acordar el contrato.
+  BCrypt. El alta valida el dígito verificador del RUN mediante módulo 11,
+  normaliza su formato y detecta duplicados con el formato histórico.
 - Roles mantiene su catálogo administrativo. Auth y los consumidores admiten
   ADMIN, VENDEDOR y CLIENTE mediante su lista vigente. Crear un registro en el
   catálogo no habilita un nuevo rol. Auth relee la cuenta al renovar y
   rechaza cuentas desactivadas. Consumidores que validan el JWT localmente
   pueden conservar los permisos anteriores hasta la expiración.
-- Contacto permite POST público con nombre (3–100), correo (hasta 254),
+- Contacto exige JWT para POST con nombre (3–100), correo (hasta 254),
   asunto (4–150) y mensaje (10–2000). GET, PUT y DELETE son administrativos.
   Un envío válido devuelve 201 y una validación fallida devuelve 400.
-- Foro permite GET público, POST autenticado y DELETE de una publicación
-  solo para ADMIN. Los DTO existentes de creación requieren `autorNombre`
-  como texto de presentación. El correo asociado a la autoría se obtiene
+- Foro exige JWT para GET y POST. DELETE de una publicación sigue reservado
+  a ADMIN. Como excepción técnica autorizada, Foro reenvía el JWT a
+  `GET /internal/v1/cuentas/me` en Auth mediante `AUTH_BASE_URL` y toma el
+  nombre oficial de la cuenta activa. Si Auth no responde, la creación
+  devuelve 503. El correo asociado a la autoría se obtiene
   del JWT, se conserva en la base y se omite del JSON público. No existe PUT
   de publicaciones o comentarios. La lectura incluye comentarios tras cerrar
   la transacción JPA.
@@ -844,3 +845,58 @@ En futuros despliegues queda pendiente verificar el motor y la versión de
 la base, dialecto, índices y migraciones, credenciales internas, variables,
 Nginx, CORS, HTTPS y la validación comercial completa. La prueba local
 con MySQL 8.4.13 es evidencia de QA.
+
+## Pedidos, despacho y cuenta corriente
+
+- `POST /api/v1/boletas` recibe `operacionId`, `entrega` y `pago`.
+  El identificador conserva el resultado en reintentos y rechaza cambios
+  de entrega o pago para una operación registrada.
+- `GET /api/v1/pedidos/mis-pedidos` consulta pedidos propios. ADMIN y
+  VENDEDOR usan `GET /api/v1/pedidos` y `PUT /api/v1/pedidos/{boletaId}/estado`.
+  Tras confirmar, el pedido pasa por preparación y por despacho o retiro
+  según su modalidad. El cliente consulta las comunas desde `/cobertura`.
+- `DESPACHO_COMUNAS` configura en Boletas la lista separada por comas.
+  La demostración usa La Serena y Coquimbo. Configurar estas comunas no
+  certifica una cobertura comercial.
+- En `/api/v1/cuentas-corrientes`, CLIENTE consulta su cuenta en `/me`.
+  ADMIN consulta por correo, habilita la cuenta mediante PUT y registra abonos
+  por boleta en `POST /{boletaId}/abonos` con importe entero y referencia UUID.
+  El titular ve sus importes y boletas. La referencia interna y la identidad
+  del responsable solo se incluyen en la consulta administrativa.
+  La cuota financiada queda pendiente. Se conserva la trazabilidad de cargos,
+  abonos y reversiones. Las ventas con abono y las entregadas requieren una
+  política comercial adicional para devoluciones.
+- VENDEDOR registra ENTRADA y SALIDA por `POST /api/v1/inventario/movimientos`
+  con motivo obligatorio. AJUSTE y creación de fichas son de ADMIN.
+- `LECTURA_PRODUCTOS_SECRET`, `LECTURA_CATEGORIAS_SECRET` y
+  `LECTURA_INVENTARIO_SECRET` contienen credenciales distintas de mínimo
+  32 caracteres compartidas únicamente entre el receptor y sus consumidores
+  autorizados. Se transmiten en `X-Lectura-Servicio` para los GET definidos
+  por cada receptor. Conservar por separado las credenciales de escritura.
+- La migración de Boletas agrega las tablas `pedidos`, `cuentas_corrientes`
+  y `movimientos_cuenta`, y columnas opcionales de entrega y pago a las
+  operaciones existentes. Inventario agrega `responsable` nullable a los
+  movimientos históricos. Revisar el DDL generado y las restricciones únicas
+  en QA antes de actualizar una base existente. Las boletas anteriores mantienen
+  sus datos y no se les atribuye un pedido reconstruido.
+- Auth conserva `app.jwt.expiration-ms=3600000`. En QA se puede sobreescribir
+  mediante `APP_JWT_EXPIRATION_MS`. La renovación recibe `{ "token": "…" }`
+  y comprueba que la cuenta permanezca activa. Los JWT ya emitidos pueden
+  continuar válidos en los servicios que verifican localmente hasta que
+  expire el plazo firmado.
+
+## Verificación previa a un despliegue
+
+- Los rechazos de seguridad de las rutas de negocio e internas devuelven
+  `application/json` con el campo `mensaje`. El estado 401 indica que falta
+  una credencial válida y 403 que la identidad autenticada carece del permiso.
+- Los pedidos entregados y las ventas con abonos quedan bloqueados para
+  anulación ordinaria. Las anulaciones admitidas devuelven existencias una
+  sola vez. Los reembolsos, notas de crédito y saldos a favor requieren una
+  política comercial adicional.
+- Para un futuro despliegue, evaluar 15 minutos mediante
+  `APP_JWT_EXPIRATION_MS=900000` y validar la renovación antes de adoptarlo.
+  Una desactivación o un cambio de rol en Auth no invalida de inmediato los
+  JWT anteriores en los consumidores que validan la firma localmente.
+- Revisar el [procedimiento de migración del esquema](docs/migracion-eft.md)
+  antes de actualizar una base existente.

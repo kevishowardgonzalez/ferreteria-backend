@@ -97,6 +97,7 @@ public class InventarioComprasService {
             var movimiento = new MovimientoInventario(null, linea.productoId(), devolver ? "ENTRADA" : "SALIDA",
                     cantidad, devolver ? "Anulación de compra" : "Compra", fecha);
             movimiento.setOperacionCompraId(id);
+            movimiento.setResponsable("servicio:boletas");
             movimientos.save(movimiento);
         }
     }

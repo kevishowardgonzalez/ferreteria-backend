@@ -18,8 +18,8 @@ class CategoriasHttpTests {
     @Autowired ObjectMapper json;
 
     @Test
-    void visitantePuedeConsultarCategoriasActivasPeroNoElListadoInterno() throws Exception {
-        mvc.perform(get("/api/v1/categorias/activas")).andExpect(status().isOk());
+    void visitanteNoPuedeConsultarCategorias() throws Exception {
+        mvc.perform(get("/api/v1/categorias/activas")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/categorias")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/categorias/1")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/v1/categorias").contentType("application/json").content("{}"))

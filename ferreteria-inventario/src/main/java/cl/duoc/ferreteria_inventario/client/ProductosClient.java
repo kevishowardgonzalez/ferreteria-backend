@@ -18,11 +18,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class ProductosClient {
     private final RestClient cliente;
 
-    public ProductosClient(@Value("${app.productos.api-url}") String url) {
+    public ProductosClient(@Value("${app.productos.api-url}") String url, @Value("${LECTURA_PRODUCTOS_SECRET:}") String secreto) {
         SimpleClientHttpRequestFactory solicitudes = new SimpleClientHttpRequestFactory();
         solicitudes.setConnectTimeout(Duration.ofSeconds(2));
         solicitudes.setReadTimeout(Duration.ofSeconds(3));
-        this.cliente = RestClient.builder().baseUrl(url).requestFactory(solicitudes).build();
+        this.cliente = RestClient.builder().baseUrl(url).defaultHeader("X-Lectura-Servicio", secreto).requestFactory(solicitudes).build();
     }
 
     public void validarVigencia(Long productoId) {

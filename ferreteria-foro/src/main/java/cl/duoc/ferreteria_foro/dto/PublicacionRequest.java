@@ -14,7 +14,6 @@ public class PublicacionRequest {
     @Size(max = 2000)
     private String contenido;
 
-    @NotBlank(message = "El nombre del autor es obligatorio")
     @Size(max = 255)
     private String autorNombre;
 }

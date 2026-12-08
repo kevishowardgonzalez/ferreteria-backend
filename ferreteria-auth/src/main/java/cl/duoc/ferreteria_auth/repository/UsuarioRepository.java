@@ -12,6 +12,10 @@ import java.util.Optional;
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findByCorreoIgnoreCase(String correo);
     boolean existsByCorreoIgnoreCase(String correo);
+    @Query("""
+        select case when count(u) > 0 then true else false end from Usuario u
+        where replace(replace(upper(trim(u.run)), '.', ''), '-', '') = replace(:run, '-', '')
+        """)
     boolean existsByRunIgnoreCase(String run);
     long countByRolAndActivoTrue(String rol);
 

@@ -32,8 +32,8 @@ class ProductosHttpTests {
     }
 
     @Test
-    void visitantePuedeLeerPeroNecesitaAutenticacionParaEscribir() throws Exception {
-        mvc.perform(get("/api/productos")).andExpect(status().isOk());
+    void visitanteNoPuedeLeerNiEscribir() throws Exception {
+        mvc.perform(get("/api/productos")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/productos").param("gestion", "true")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/productos").contentType("application/json").content("{}"))
                 .andExpect(status().isUnauthorized());

@@ -26,7 +26,7 @@ public class SeguridadComercial {
             String presentado = ((HttpServletRequest) request).getHeader("X-Compra-Servicio");
             if (esperado.length < 32 || presentado == null || !MessageDigest.isEqual(
                     esperado, presentado.getBytes(StandardCharsets.UTF_8))) {
-                ((HttpServletResponse) response).setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                ErrorSeguridad.noAutenticado((HttpServletResponse) response);
                 return;
             }
             chain.doFilter(request, response);

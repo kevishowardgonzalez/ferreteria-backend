@@ -5,12 +5,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -45,16 +43,15 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html").permitAll()
                         // El catálogo de productos es público para que cualquiera pueda verlo
-                        .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/{id}").authenticated()
                         // Las escrituras del catálogo son administrativas.
                         .requestMatchers(HttpMethod.POST, "/api/productos").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/productos/{id}").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/productos/{id}").hasRole("ADMIN")
                         .anyRequest().denyAll()
                 )
-                .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
-                        .accessDeniedHandler((request, response, ex) ->
-                                response.setStatus(HttpStatus.FORBIDDEN.value())))
+                .exceptionHandling(e -> e.authenticationEntryPoint((request, response, error) -> ErrorSeguridad.noAutenticado(response))
+                        .accessDeniedHandler((request, response, error) -> ErrorSeguridad.sinPermiso(response)))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

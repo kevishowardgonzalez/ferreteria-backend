@@ -50,12 +50,12 @@ public class BoletaController {
                     + "202: recuperación pendiente, 409: rechazada, 503: dependencia no disponible.")
     @PostMapping
     public ResponseEntity<CompraResponse> emitir(@Valid @RequestBody CompraRequest request, Authentication auth) {
-        return compras.comprar(request.operacionId(), auth.getName());
+        return compras.comprar(request.operacionId(), auth.getName(), request.entrega(), request.pago());
     }
 
     @Operation(summary = "Anular boleta (ADMIN o VENDEDOR)")
     @PutMapping("/{id}/anular")
-    public ResponseEntity<?> anular(@PathVariable Long id) {
-        return compras.anular(id);
+    public ResponseEntity<?> anular(@PathVariable Long id, Authentication auth) {
+        return compras.anular(id, auth.getName());
     }
 }

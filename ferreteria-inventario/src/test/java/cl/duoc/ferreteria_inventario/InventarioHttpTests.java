@@ -34,8 +34,8 @@ class InventarioHttpTests {
     }
 
     @Test
-    void visitanteSoloPuedeConsultarExistenciasPorProducto() throws Exception {
-        mvc.perform(get("/api/v1/inventario/producto/999999")).andExpect(status().isNotFound());
+    void visitanteNoPuedeConsultarExistencias() throws Exception {
+        mvc.perform(get("/api/v1/inventario/producto/999999")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/inventario")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/inventario/producto/1/movimientos")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/v1/inventario").contentType("application/json").content("{}"))
@@ -44,12 +44,14 @@ class InventarioHttpTests {
 
     @Test
     @WithMockUser(roles = "VENDEDOR")
-    void vendedorConsultaInventarioPeroNoMovimientosNiEscrituras() throws Exception {
+    void vendedorConsultaInventarioPeroNoCreaFichasNiAjusta() throws Exception {
         mvc.perform(get("/api/v1/inventario")).andExpect(status().isOk());
         mvc.perform(get("/api/v1/inventario/producto/1/movimientos")).andExpect(status().isForbidden());
         mvc.perform(post("/api/v1/inventario").contentType("application/json").content("{}"))
                 .andExpect(status().isForbidden());
-        mvc.perform(post("/api/v1/inventario/movimientos").contentType("application/json").content("{}"))
+        mvc.perform(post("/api/v1/inventario/movimientos").contentType("application/json").content("""
+                {"productoId":31,"tipo":"AJUSTE","cantidad":3,"motivo":"Conteo QA"}
+                """))
                 .andExpect(status().isForbidden());
     }
 
@@ -113,7 +115,7 @@ class InventarioHttpTests {
         mvc.perform(post(base).contentType("application/json").content(ficha.replace("PROD-79031", "SKU ?")))
                 .andExpect(status().isBadRequest());
         String movimiento = """
-                {"productoId":79031,"tipo":"AJUSTE","cantidad":2147483647}
+                {"productoId":79031,"tipo":"AJUSTE","cantidad":2147483647,"motivo":"Conteo QA"}
                 """;
         mvc.perform(post(base + "/movimientos").contentType("application/json").content(movimiento))
                 .andExpect(status().isOk());

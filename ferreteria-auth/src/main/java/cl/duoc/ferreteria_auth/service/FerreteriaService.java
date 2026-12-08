@@ -53,7 +53,7 @@ public class FerreteriaService {
     Usuario crearCuenta(String runOriginal, String nombre, String apellido,
                         String correoOriginal, String password, Rol rol) {
         String correo = correoOriginal.trim().toLowerCase(Locale.ROOT);
-        String run = runOriginal.trim().toUpperCase(Locale.ROOT);
+        String run = RunChileno.normalizar(runOriginal);
         if (run.length() > 255 || correo.length() > 255
                 || nombre.trim().length() > 255 || apellido.trim().length() > 255) {
             throw new ReglaNegocioException("RUN, correo, nombre y apellido admiten hasta 255 caracteres");

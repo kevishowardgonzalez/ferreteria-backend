@@ -22,14 +22,20 @@ public class OperacionCompra {
     private Estado estado;
     @Lob
     private String lineas;
+    @Embedded
+    private Entrega entrega;
+    @Enumerated(EnumType.STRING)
+    private Pedido.Pago pago;
     private Long boletaId;
     private String rechazo;
 
     public enum Estado { INICIADA, PREPARADA, RECHAZADA, CONFIRMADA, LIMPIADA }
 
-    public OperacionCompra(UUID id, String correo) {
+    public OperacionCompra(UUID id, String correo, Entrega entrega, Pedido.Pago pago) {
         this.id = id;
         this.correo = correo;
+        this.entrega = entrega;
+        this.pago = pago;
         this.correoEnCurso = correo;
         this.estado = Estado.INICIADA;
     }

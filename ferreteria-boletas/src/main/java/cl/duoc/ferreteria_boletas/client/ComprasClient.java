@@ -26,22 +26,23 @@ public class ComprasClient {
     public ComprasClient(@Value("${CARRITO_API_URL:http://localhost:8088}") String carritoUrl,
                          @Value("${PRODUCTOS_API_URL:http://localhost:8085}") String productosUrl,
                          @Value("${INVENTARIO_API_URL:http://localhost:8086}") String inventarioUrl,
+                         @Value("${LECTURA_PRODUCTOS_SECRET:}") String lecturaProductos,
                          @Value("${COMPRAS_CARRITO_SECRET:}") String secretoCarrito,
                          @Value("${COMPRAS_INVENTARIO_SECRET:}") String secretoInventario) {
-        carrito = cliente(carritoUrl, secretoCarrito);
-        productos = cliente(productosUrl, "");
-        inventario = cliente(inventarioUrl, secretoInventario);
+        carrito = cliente(carritoUrl, "X-Compra-Servicio", secretoCarrito);
+        productos = cliente(productosUrl, "X-Lectura-Servicio", lecturaProductos);
+        inventario = cliente(inventarioUrl, "X-Compra-Servicio", secretoInventario);
         secretosConfigurados = secretoCarrito.getBytes(java.nio.charset.StandardCharsets.UTF_8).length >= 32
                 && secretoInventario.getBytes(java.nio.charset.StandardCharsets.UTF_8).length >= 32
                 && !secretoCarrito.equals(secretoInventario);
     }
 
-    private RestClient cliente(String url, String secreto) {
+    private RestClient cliente(String url, String encabezado, String secreto) {
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(3));
         factory.setReadTimeout(Duration.ofSeconds(5));
         var builder = RestClient.builder().baseUrl(url).requestFactory(factory);
-        if (!secreto.isEmpty()) builder.defaultHeader("X-Compra-Servicio", secreto);
+        if (!secreto.isEmpty()) builder.defaultHeader(encabezado, secreto);
         return builder.build();
     }
 

@@ -7,13 +7,11 @@ import org.springframework.context.annotation.Configuration;
 import cl.duoc.ferreteria_contacto.security.JwtAuthenticationFilter;
 
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import org.springframework.web.cors.CorsConfiguration;
@@ -51,12 +49,8 @@ public class SecurityConfig {
                             SessionCreationPolicy.STATELESS))
 
             .exceptionHandling(exception -> exception
-        .authenticationEntryPoint(
-                new HttpStatusEntryPoint(
-                        HttpStatus.UNAUTHORIZED))
-        .accessDeniedHandler((request, response, ex) ->
-                response.setStatus(
-                        HttpStatus.FORBIDDEN.value())))
+        .authenticationEntryPoint((request, response, error) -> ErrorSeguridad.noAutenticado(response))
+        .accessDeniedHandler((request, response, error) -> ErrorSeguridad.sinPermiso(response)))
                         
 
             .authorizeHttpRequests(auth -> auth
@@ -72,7 +66,7 @@ public class SecurityConfig {
 
                     .requestMatchers(
                             HttpMethod.POST, "/api/contactos")
-                    .permitAll()
+                    .authenticated()
 
                     .requestMatchers(
                             HttpMethod.GET,
