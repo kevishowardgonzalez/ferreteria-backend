@@ -16,6 +16,7 @@ public class MovimientoRequest {
     @Min(value = 0, message = "La cantidad no puede ser negativa")
     private Integer cantidad;
 
+    @NotBlank(message = "Indica el motivo del movimiento manual")
     @Size(max = 255)
     private String motivo;
 }

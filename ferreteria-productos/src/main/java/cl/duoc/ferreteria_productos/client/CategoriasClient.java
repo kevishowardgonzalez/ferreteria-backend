@@ -16,11 +16,11 @@ import org.springframework.web.client.RestClientException;
 public class CategoriasClient {
     private final RestClient cliente;
 
-    public CategoriasClient(@Value("${app.categorias.api-url}") String url) {
+    public CategoriasClient(@Value("${app.categorias.api-url}") String url, @Value("${LECTURA_CATEGORIAS_SECRET:}") String secreto) {
         var solicitudes = new SimpleClientHttpRequestFactory();
         solicitudes.setConnectTimeout(Duration.ofSeconds(2));
         solicitudes.setReadTimeout(Duration.ofSeconds(3));
-        this.cliente = RestClient.builder().baseUrl(url).requestFactory(solicitudes).build();
+        this.cliente = RestClient.builder().baseUrl(url).defaultHeader("X-Lectura-Servicio", secreto).requestFactory(solicitudes).build();
     }
 
     public List<CategoriaActiva> listarActivas() {

@@ -45,7 +45,7 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/categorias/activas").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/categorias/activas").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/categorias", "/api/v1/categorias/{id}")
                                 .hasAnyRole("ADMIN", "VENDEDOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/categorias").hasRole("ADMIN")

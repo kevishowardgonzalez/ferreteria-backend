@@ -72,7 +72,7 @@ public class SecurityConfig {
 
                     .requestMatchers(
                             HttpMethod.POST, "/api/contactos")
-                    .permitAll()
+                    .authenticated()
 
                     .requestMatchers(
                             HttpMethod.GET,

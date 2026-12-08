@@ -37,8 +37,11 @@ public class MovimientoInventario {
     @Column(name = "operacion_compra_id")
     private UUID operacionCompraId;
 
+    @Column(length = 254)
+    private String responsable;
+
     public MovimientoInventario(Long id, Long productoId, String tipo, Integer cantidad, String motivo,
                                LocalDateTime fecha) {
-        this(id, productoId, tipo, cantidad, motivo, fecha, null);
+        this(id, productoId, tipo, cantidad, motivo, fecha, null, null);
     }
 }

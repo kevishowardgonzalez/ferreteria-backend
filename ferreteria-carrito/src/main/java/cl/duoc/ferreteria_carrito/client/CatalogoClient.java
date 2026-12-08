@@ -21,12 +21,14 @@ public class CatalogoClient {
     private final RestClient inventario;
 
     public CatalogoClient(@Value("${app.productos.api-url}") String productosUrl,
-                          @Value("${app.inventario.api-url}") String inventarioUrl) {
+                          @Value("${app.inventario.api-url}") String inventarioUrl,
+                          @Value("${LECTURA_PRODUCTOS_SECRET:}") String lecturaProductos,
+                          @Value("${LECTURA_INVENTARIO_SECRET:}") String lecturaInventario) {
         var solicitudes = new SimpleClientHttpRequestFactory();
         solicitudes.setConnectTimeout(Duration.ofSeconds(2));
         solicitudes.setReadTimeout(Duration.ofSeconds(3));
-        productos = RestClient.builder().baseUrl(productosUrl).requestFactory(solicitudes).build();
-        inventario = RestClient.builder().baseUrl(inventarioUrl).requestFactory(solicitudes).build();
+        productos = RestClient.builder().baseUrl(productosUrl).defaultHeader("X-Lectura-Servicio", lecturaProductos).requestFactory(solicitudes).build();
+        inventario = RestClient.builder().baseUrl(inventarioUrl).defaultHeader("X-Lectura-Servicio", lecturaInventario).requestFactory(solicitudes).build();
     }
 
     public ProductoOficial obtenerProducto(Long id) {
