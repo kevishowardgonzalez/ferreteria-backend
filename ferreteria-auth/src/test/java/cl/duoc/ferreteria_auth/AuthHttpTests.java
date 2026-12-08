@@ -37,7 +37,7 @@ class AuthHttpTests {
     @Test
     void registraClienteValidaCredencialesYConservaContratoDeRefresh() throws Exception {
         mvc.perform(post(BASE + "/register").contentType("application/json").content(json.writeValueAsString(Map.of(
-                        "run", "11222333-4", "nombre", "Ana", "apellido", "Prueba",
+                        "run", "11222333-9", "nombre", "Ana", "apellido", "Prueba",
                         "correo", CORREO, "password", PASSWORD))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.rol").value("CLIENTE"))

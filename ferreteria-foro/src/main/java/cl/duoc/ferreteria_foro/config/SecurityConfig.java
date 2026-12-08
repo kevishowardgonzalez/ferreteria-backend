@@ -47,7 +47,7 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/foro/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/foro/**").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/foro/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/foro/**").authenticated()
                         .anyRequest().denyAll())

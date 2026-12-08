@@ -59,7 +59,7 @@ class CuentaInternaHttpTests {
     @Test
     void registroPublicoImponeClienteActivoYPermiteLogin() throws Exception {
         mvc.perform(post(AUTH + "/register").contentType("application/json")
-                        .content(alta("202-2", "registro@example.test", "ADMIN", false)))
+                        .content(alta("202-K", "registro@example.test", "ADMIN", false)))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.rol").value("CLIENTE"))
                 .andExpect(jsonPath("$.password").doesNotExist());
         login("registro@example.test").andExpect(status().isOk())
@@ -69,10 +69,10 @@ class CuentaInternaHttpTests {
 
     @Test
     void altasAdministrativasPermitenLoginYNoExponenCredenciales() throws Exception {
-        altaAdmin("303-K", "Vendedor@Example.Test", "VENDEDOR")
+        altaAdmin("1000005-K", "Vendedor@Example.Test", "VENDEDOR")
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.correo").value("vendedor@example.test"))
                 .andExpect(jsonPath("$.password").doesNotExist()).andExpect(jsonPath("$.hash").doesNotExist());
-        altaAdmin("404-4", "cliente@example.test", "CLIENTE")
+        altaAdmin("404-9", "cliente@example.test", "CLIENTE")
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.rol").value("CLIENTE"));
         login("vendedor@example.test").andExpect(status().isOk()).andExpect(jsonPath("$.rol").value("VENDEDOR"));
         login("cliente@example.test").andExpect(status().isOk()).andExpect(jsonPath("$.rol").value("CLIENTE"));
@@ -89,22 +89,22 @@ class CuentaInternaHttpTests {
 
     @Test
     void unicidadCompartidaYRespaldadaPorLaBase() throws Exception {
-        altaAdmin("303-k", "vendedor@example.test", "VENDEDOR").andExpect(status().isCreated());
-        altaAdmin("404-4", "VENDEDOR@example.test", "CLIENTE").andExpect(status().isBadRequest());
-        altaAdmin("303-K", "otra@example.test", "CLIENTE").andExpect(status().isBadRequest());
-        altaAdmin("505-5", "otro@example.test", "OTRO").andExpect(status().isBadRequest());
+        altaAdmin("1000005-k", "vendedor@example.test", "VENDEDOR").andExpect(status().isCreated());
+        altaAdmin("404-9", "VENDEDOR@example.test", "CLIENTE").andExpect(status().isBadRequest());
+        altaAdmin("1000005-K", "otra@example.test", "CLIENTE").andExpect(status().isBadRequest());
+        altaAdmin("505-3", "otro@example.test", "OTRO").andExpect(status().isBadRequest());
         mvc.perform(post(AUTH + "/register").contentType("application/json")
-                        .content(alta("303-K", "publico@example.test", "CLIENTE", true)))
+                        .content(alta("1000005-K", "publico@example.test", "CLIENTE", true)))
                 .andExpect(status().isBadRequest());
         assertThrows(DataIntegrityViolationException.class,
-                () -> guardar("303-K", "nuevo@example.test", "CLIENTE"));
+                () -> guardar("1000005-K", "nuevo@example.test", "CLIENTE"));
         assertThrows(DataIntegrityViolationException.class,
-                () -> guardar("404-4", "vendedor@example.test", "CLIENTE"));
+                () -> guardar("404-9", "vendedor@example.test", "CLIENTE"));
     }
 
     @Test
     void cambioDeRolApareceEnLoginYRefreshYLaBajaBloqueaAmbos() throws Exception {
-        Usuario cliente = guardar("202-2", "cliente@example.test", "CLIENTE");
+        Usuario cliente = guardar("202-K", "cliente@example.test", "CLIENTE");
         String anterior = jwt.generarToken(cliente);
         editar(cliente.getId(), "{\"rol\":\"VENDEDOR\",\"nombre\":null}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Ana"));
@@ -127,7 +127,7 @@ class CuentaInternaHttpTests {
 
     @Test
     void adminDegradadoODesactivadoPierdeAccesoConTokenAnterior() throws Exception {
-        Usuario segundo = guardar("202-2", "segundo@example.test", "ADMIN");
+        Usuario segundo = guardar("202-K", "segundo@example.test", "ADMIN");
         Usuario tercero = guardar("303-3", "tercero@example.test", "ADMIN");
         String tokenSegundo = bearer(jwt.generarToken(segundo));
         String tokenTercero = bearer(jwt.generarToken(tercero));
@@ -173,7 +173,7 @@ class CuentaInternaHttpTests {
 
     @Test
     void perfilesAisladosYEdicionPropiaEstricta() throws Exception {
-        Usuario ana = guardar("202-2", "ana@example.test", "CLIENTE");
+        Usuario ana = guardar("202-K", "ana@example.test", "CLIENTE");
         Usuario otra = guardar("303-3", "otra@example.test", "CLIENTE");
         String token = bearer(jwt.generarToken(ana));
         mvc.perform(get(CUENTAS + "/me").header("Authorization", token).param("id", otra.getId().toString()))
@@ -200,7 +200,7 @@ class CuentaInternaHttpTests {
         baja(admin.getId()).andExpect(status().isBadRequest());
         editar(admin.getId(), "{\"rol\":\"VENDEDOR\"}").andExpect(status().isBadRequest());
         editar(admin.getId(), "{\"activo\":false}").andExpect(status().isBadRequest());
-        Usuario segundo = guardar("202-2", "segundo@example.test", "ADMIN");
+        Usuario segundo = guardar("202-K", "segundo@example.test", "ADMIN");
         var inicio = new CountDownLatch(1);
         try (var executor = Executors.newFixedThreadPool(2)) {
             var primera = executor.submit(() -> {

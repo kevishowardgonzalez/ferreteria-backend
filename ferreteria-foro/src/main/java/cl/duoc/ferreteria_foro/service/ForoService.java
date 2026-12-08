@@ -30,24 +30,24 @@ public class ForoService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Publicación no encontrada: " + id));
     }
 
-    public Publicacion crearPublicacion(String correoAutor, PublicacionRequest req) {
+    public Publicacion crearPublicacion(String correoAutor, String nombreOficial, PublicacionRequest req) {
         Publicacion pub = new Publicacion();
         pub.setTitulo(req.getTitulo().trim());
         pub.setContenido(req.getContenido().trim());
         pub.setAutorCorreo(correoAutor);
-        pub.setAutorNombre(req.getAutorNombre().trim());
+        pub.setAutorNombre(nombreOficial);
         pub.setFecha(LocalDateTime.now());
         return repository.save(pub);
     }
 
     @Transactional
-    public Publicacion agregarComentario(Long publicacionId, String correoAutor, ComentarioRequest req) {
+    public Publicacion agregarComentario(Long publicacionId, String correoAutor, String nombreOficial, ComentarioRequest req) {
         Publicacion pub = buscar(publicacionId);
         Comentario com = new Comentario();
         com.setPublicacion(pub);
         com.setContenido(req.getContenido().trim());
         com.setAutorCorreo(correoAutor);
-        com.setAutorNombre(req.getAutorNombre().trim());
+        com.setAutorNombre(nombreOficial);
         com.setFecha(LocalDateTime.now());
         pub.getComentarios().add(com);
         return repository.save(pub);
