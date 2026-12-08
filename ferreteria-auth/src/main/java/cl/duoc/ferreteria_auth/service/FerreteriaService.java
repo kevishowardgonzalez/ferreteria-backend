@@ -54,6 +54,10 @@ public class FerreteriaService {
                         String correoOriginal, String password, Rol rol) {
         String correo = correoOriginal.trim().toLowerCase(Locale.ROOT);
         String run = runOriginal.trim().toUpperCase(Locale.ROOT);
+        if (run.length() > 255 || correo.length() > 255
+                || nombre.trim().length() > 255 || apellido.trim().length() > 255) {
+            throw new ReglaNegocioException("RUN, correo, nombre y apellido admiten hasta 255 caracteres");
+        }
         if (usuarioRepository.existsByCorreoIgnoreCase(correo)) {
             throw new ReglaNegocioException("El correo ya está registrado");
         }

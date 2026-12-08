@@ -111,7 +111,11 @@ public class CuentaService {
         if (valor.isBlank()) {
             throw new ReglaNegocioException("El nombre y el apellido no pueden estar en blanco");
         }
-        return valor.trim();
+        String normalizado = valor.trim();
+        if (normalizado.length() > 255) {
+            throw new ReglaNegocioException("El nombre y el apellido admiten hasta 255 caracteres");
+        }
+        return normalizado;
     }
 
     private Rol validarRol(String valor) {

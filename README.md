@@ -817,3 +817,30 @@ El proyecto busca aplicar los conocimientos adquiridos durante la asignatura, tr
 *Proyecto académico 2026*
 
 </div>
+
+## Reglas verificables de Usuarios, Roles, Contacto y Foro
+
+- Usuarios reenvía el Bearer a Auth, que es la fuente de verdad. El perfil se
+  resuelve por identidad JWT. El cambio de nombre y apellido conserva el
+  correo y el RUN. El alta valida duplicados, correo y longitud, y guarda
+  BCrypt. El RUN conserva la regla previa de obligatoriedad, normalización y
+  unicidad. La validación del dígito verificador requiere acordar el contrato.
+- Roles mantiene su catálogo administrativo. Auth y los consumidores admiten
+  ADMIN, VENDEDOR y CLIENTE mediante su lista vigente. Crear un registro en el
+  catálogo no habilita un nuevo rol. Auth relee la cuenta al renovar y
+  rechaza cuentas desactivadas. Consumidores que validan el JWT localmente
+  pueden conservar los permisos anteriores hasta la expiración.
+- Contacto permite POST público con nombre (3–100), correo (hasta 254),
+  asunto (4–150) y mensaje (10–2000). GET, PUT y DELETE son administrativos.
+  Un envío válido devuelve 201 y una validación fallida devuelve 400.
+- Foro permite GET público, POST autenticado y DELETE de una publicación
+  solo para ADMIN. Los DTO existentes de creación requieren `autorNombre`
+  como texto de presentación. El correo asociado a la autoría se obtiene
+  del JWT, se conserva en la base y se omite del JSON público. No existe PUT
+  de publicaciones o comentarios. La lectura incluye comentarios tras cerrar
+  la transacción JPA.
+
+En futuros despliegues queda pendiente verificar el motor y la versión de
+la base, dialecto, índices y migraciones, credenciales internas, variables,
+Nginx, CORS, HTTPS y la validación comercial completa. La prueba local
+con MySQL 8.4.13 es evidencia de QA.
