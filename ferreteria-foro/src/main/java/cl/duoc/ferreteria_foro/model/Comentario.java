@@ -1,5 +1,6 @@
 package cl.duoc.ferreteria_foro.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -28,6 +29,7 @@ public class Comentario {
     private String contenido;
 
     @Column(name = "autor_correo", nullable = false)
+    @JsonIgnore
     private String autorCorreo;
 
     @Column(name = "autor_nombre", nullable = false)
