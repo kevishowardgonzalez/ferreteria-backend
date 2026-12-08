@@ -884,3 +884,19 @@ con MySQL 8.4.13 es evidencia de QA.
   y comprueba que la cuenta permanezca activa. Los JWT ya emitidos pueden
   continuar válidos en los servicios que verifican localmente hasta que
   expire el plazo firmado.
+
+## Verificación previa a un despliegue
+
+- Los rechazos de seguridad de las rutas de negocio e internas devuelven
+  `application/json` con el campo `mensaje`. El estado 401 indica que falta
+  una credencial válida y 403 que la identidad autenticada carece del permiso.
+- Los pedidos entregados y las ventas con abonos quedan bloqueados para
+  anulación ordinaria. Las anulaciones admitidas devuelven existencias una
+  sola vez. Los reembolsos, notas de crédito y saldos a favor requieren una
+  política comercial adicional.
+- Para un futuro despliegue, evaluar 15 minutos mediante
+  `APP_JWT_EXPIRATION_MS=900000` y validar la renovación antes de adoptarlo.
+  Una desactivación o un cambio de rol en Auth no invalida de inmediato los
+  JWT anteriores en los consumidores que validan la firma localmente.
+- Revisar el [procedimiento de migración del esquema](docs/migracion-eft.md)
+  antes de actualizar una base existente.

@@ -31,7 +31,7 @@ public class SeguridadLectura {
             if (!"GET".equals(req.getMethod()) || !RUTA.matcher(ruta).matches()
                     || esperado.length < 32 || !MessageDigest.isEqual(esperado,
                         req.getHeader(CABECERA).getBytes(StandardCharsets.UTF_8))) {
-                ((HttpServletResponse) respuesta).setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                ErrorSeguridad.noAutenticado((HttpServletResponse) respuesta);
                 return;
             }
             cadena.doFilter(peticion, respuesta);
