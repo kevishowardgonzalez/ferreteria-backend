@@ -23,6 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import cl.duoc.ferreteria_boletas.model.Entrega;
+import cl.duoc.ferreteria_boletas.model.Pedido.Pago;
 
 @Service
 public class CompraService {
@@ -31,23 +33,27 @@ public class CompraService {
     private final BoletaService boletas;
     private final ComprasClient client;
     private final JsonMapper json;
+    private final ValidarEntrega validarEntrega;
 
     public CompraService(OperacionCompraRepository operaciones, RegistroCompra registro, BoletaService boletas,
-                         ComprasClient client, JsonMapper json) {
+                         ComprasClient client, JsonMapper json, ValidarEntrega validarEntrega) {
         this.operaciones = operaciones;
         this.registro = registro;
         this.boletas = boletas;
         this.client = client;
         this.json = json;
+        this.validarEntrega = validarEntrega;
     }
 
-    public ResponseEntity<CompraResponse> comprar(UUID id, String principal) {
+    public ResponseEntity<CompraResponse> comprar(UUID id, String principal, Entrega solicitud, Pago pago) {
         String correo = principal.toLowerCase(Locale.ROOT);
         var op = operaciones.findById(id).orElse(null);
         if (op == null) {
+            var entrega = validarEntrega.normalizar(solicitud);
+            validarEntrega.comprobarCobertura(entrega);
             client.verificarConfiguracion();
             try {
-                registro.iniciar(id, correo);
+                registro.iniciar(id, correo, entrega, pago == null ? Pago.SIMULADO : pago);
             } catch (DataIntegrityViolationException error) {
                 if (!operaciones.existsById(id)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "El cliente tiene otra compra en curso");
@@ -59,9 +65,21 @@ public class CompraService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Identificador de operación en uso");
         }
 
+        if (solicitud != null && !validarEntrega.normalizar(solicitud).equals(op.getEntrega())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La entrega del intento ya está registrada");
+        }
+
+        if (pago != null && pago != op.getPago()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El pago del intento ya está registrado");
+        }
+
         if (op.getEstado() == Estado.INICIADA) {
             try {
-                registro.preparar(id, escribir(prepararLineas(correo)));
+                var detalle = prepararLineas(correo);
+                registro.preparar(id, escribir(detalle), correo, op.getPago(), detalle);
+            } catch (ResponseStatusException error) {
+                if (error.getStatusCode().value() != 409) throw error;
+                registro.rechazar(id, Estado.INICIADA, error.getReason());
             } catch (ReglaNegocioException error) {
                 registro.rechazar(id, Estado.INICIADA, error.getMessage());
             } catch (RestClientException error) {
@@ -79,7 +97,7 @@ public class CompraService {
                 switch (descuento) {
                     case RECHAZADA -> registro.rechazar(id, Estado.PREPARADA, "Stock insuficiente o ficha inexistente");
                     case DESCONTADA -> {
-                        emitidaEnSolicitud = registro.confirmar(id, correo, lineas);
+                        emitidaEnSolicitud = registro.confirmar(id, correo, lineas, op.getEntrega(), op.getPago());
                     }
                     case DEVUELTA -> {
                         return pendiente(id);
@@ -109,7 +127,7 @@ public class CompraService {
                 "CONFIRMADA", op.getBoletaId(), null);
     }
 
-    public ResponseEntity<?> anular(Long id) {
+    public ResponseEntity<?> anular(Long id, String responsable) {
         var boleta = boletas.buscar(id);
         if ("ANULADA".equals(boleta.getEstado())) return ResponseEntity.ok(boleta);
         var op = operaciones.findByBoletaId(id);
@@ -131,7 +149,7 @@ public class CompraService {
                 return anulacionPendiente(id);
             }
         }
-        registro.finalizarAnulacion(id);
+        registro.finalizarAnulacion(id, responsable);
         return ResponseEntity.ok(boletas.buscar(id));
     }
 

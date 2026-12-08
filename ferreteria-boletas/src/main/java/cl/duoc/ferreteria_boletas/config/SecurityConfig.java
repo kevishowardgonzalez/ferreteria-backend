@@ -48,6 +48,10 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/cuentas-corrientes/me", "/api/v1/pedidos/cobertura").hasRole("CLIENTE")
+                        .requestMatchers("/api/v1/cuentas-corrientes", "/api/v1/cuentas-corrientes/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/pedidos/mis-pedidos").hasRole("CLIENTE")
+                        .requestMatchers("/api/v1/pedidos/**").hasAnyRole("ADMIN", "VENDEDOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/boletas/mis-boletas").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/boletas").authenticated()
                         .requestMatchers("/api/v1/boletas/**").hasAnyRole("ADMIN", "VENDEDOR")
