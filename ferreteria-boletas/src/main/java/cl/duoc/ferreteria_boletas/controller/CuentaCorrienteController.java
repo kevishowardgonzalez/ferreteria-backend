@@ -1,10 +1,13 @@
 package cl.duoc.ferreteria_boletas.controller;
 
+import cl.duoc.ferreteria_boletas.model.MovimientoCuenta;
 import cl.duoc.ferreteria_boletas.service.CuentaCorrienteService;
 import cl.duoc.ferreteria_boletas.service.CuentaCorrienteService.Resumen;
 import cl.duoc.ferreteria_boletas.service.RegistroCompra;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -21,8 +24,12 @@ public class CuentaCorrienteController {
     }
 
     @GetMapping("/me")
-    public Resumen propia(Authentication auth) {
-        return cuentas.resumen(auth.getName());
+    public ResumenTitular propia(Authentication auth) {
+        var resumen = cuentas.resumen(auth.getName());
+        var movimientos = resumen.movimientos().stream()
+                .map(m -> new MovimientoTitular(m.getId(), m.getBoletaId(), m.getTipo(), m.getImporte(), m.getFecha()))
+                .toList();
+        return new ResumenTitular(resumen.habilitada(), resumen.saldo(), movimientos);
     }
 
     @GetMapping
@@ -43,4 +50,6 @@ public class CuentaCorrienteController {
 
     public record Habilitacion(@NotBlank @Email @Size(max=254) String correo, @NotNull Boolean habilitada) {}
     public record Abono(@NotNull @Positive Integer importe, @NotNull java.util.UUID referencia) {}
+    public record ResumenTitular(boolean habilitada, int saldo, List<MovimientoTitular> movimientos) {}
+    public record MovimientoTitular(Long id, Long boletaId, MovimientoCuenta.Tipo tipo, int importe, LocalDateTime fecha) {}
 }

@@ -1,5 +1,6 @@
 package cl.duoc.ferreteria_boletas;
 
+import cl.duoc.ferreteria_boletas.controller.CuentaCorrienteController;
 import cl.duoc.ferreteria_boletas.model.Entrega;
 import cl.duoc.ferreteria_boletas.model.Pedido;
 import cl.duoc.ferreteria_boletas.repository.PedidoRepository;
@@ -12,7 +13,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,6 +25,8 @@ class ComprasFormaETests {
     @Autowired PedidosService pedidos;
     @Autowired PedidoRepository repositorio;
     @Autowired CuentaCorrienteService cuentas;
+    @Autowired CuentaCorrienteController controlador;
+    @Autowired JsonMapper json;
 
     @Test
     void emitePedidoYCargoUnaSolaVezYRestringeAnulacionConAbonos() {
@@ -45,6 +50,27 @@ class ComprasFormaETests {
         assertEquals(1800, cuentas.resumen(correo).saldo());
         assertThrows(ResponseStatusException.class, () -> registro.abonar(boleta, 2000, UUID.randomUUID(), "admin@example.test"));
         assertThrows(ResponseStatusException.class, () -> registro.solicitarAnulacion(boleta));
+    }
+
+    @Test
+    void elTitularVeSusMovimientosSinDatosInternosDelResponsable() {
+        String correo = "titular-privado@example.test";
+        var lineas = List.of(new RegistroCompra.Linea(2L, 0L, 3L, 1, "Llave", 1500));
+        UUID id = UUID.randomUUID();
+        cuentas.habilitar(correo, true);
+        registro.iniciar(id, correo, Entrega.retiro(), Pedido.Pago.CUENTA_CORRIENTE);
+        registro.preparar(id, "[]", correo, Pedido.Pago.CUENTA_CORRIENTE, lineas);
+        registro.confirmar(id, correo, lineas, Entrega.retiro(), Pedido.Pago.CUENTA_CORRIENTE);
+        Long boletaId = repositorio.findById(id).orElseThrow().getBoletaId();
+        registro.abonar(boletaId, 500, UUID.randomUUID(), "admin@example.test");
+        var titular = json.valueToTree(controlador.propia(new TestingAuthenticationToken(correo, null)));
+        assertEquals(1000, titular.get("saldo").asInt());
+        var abono = titular.get("movimientos").get(1);
+        assertEquals(500, abono.get("importe").asInt());
+        assertFalse(abono.has("responsable"));
+        assertFalse(abono.has("referencia"));
+        assertFalse(abono.has("correo"));
+        assertEquals("admin@example.test", controlador.consultar(correo).movimientos().get(1).getResponsable());
     }
 
     @Test

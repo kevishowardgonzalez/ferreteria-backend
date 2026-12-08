@@ -861,6 +861,8 @@ con MySQL 8.4.13 es evidencia de QA.
 - En `/api/v1/cuentas-corrientes`, CLIENTE consulta su cuenta en `/me`.
   ADMIN consulta por correo, habilita la cuenta mediante PUT y registra abonos
   por boleta en `POST /{boletaId}/abonos` con importe entero y referencia UUID.
+  El titular ve sus importes y boletas. La referencia interna y la identidad
+  del responsable solo se incluyen en la consulta administrativa.
   La cuota financiada queda pendiente. Se conserva la trazabilidad de cargos,
   abonos y reversiones. Las ventas con abono y las entregadas requieren una
   política comercial adicional para devoluciones.
