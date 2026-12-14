@@ -699,7 +699,7 @@ Para revisar que los servicios funcionen correctamente se utilizan diferentes he
 - MySQL Workbench.
 - phpMyAdmin.
 
-Se realizan pruebas de registro, inicio de sesión, consultas, creación y modificación de datos, validación de permisos y conexión con las bases de datos.
+Para las pruebas automatizadas selecciona JDK 21 y ejecuta `./mvnw test` desde cada microservicio (`.\mvnw.cmd test` en Windows). El wrapper del proyecto usa Maven 3.10.1. Las suites Spring usan H2 en memoria desde `src/test/resources/application.properties`; ejecuta las pruebas sin variables o perfiles que redirijan el datasource a una base persistente. La verificación local usa Java 21.0.8. H2 no sustituye una prueba de integración con MySQL.
 
 ---
 
@@ -707,7 +707,7 @@ Se realizan pruebas de registro, inicio de sesión, consultas, creación y modif
 
 El frontend está desarrollado con React y Vite.
 
-Para comunicarse con el backend utiliza solicitudes HTTP mediante `fetch` o `axios`.
+El frontend usa Fetch a través de un cliente HTTP compartido. El listado y el detalle del catálogo requieren un JWT. Los servicios que leen el catálogo internamente usan su contrato y secreto de lectura.
 
 Las direcciones de los microservicios se configuran mediante variables de entorno:
 
