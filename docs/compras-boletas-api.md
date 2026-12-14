@@ -49,7 +49,7 @@ pendiente reconciliar la sección 0.2 de Forma E y la sección 6 de AGENTS.md.
 ```mermaid
 flowchart LR
     Comprador -->|JWT| Boletas
-    Boletas -->|Consulta catálogo público| Productos
+    Boletas -->|Consulta interna con secreto de lectura| Productos
     Boletas -->|Instantánea y limpieza condicional| Carrito
     Boletas -->|Consulta, descuento y devolución por lote| Inventario
 ```

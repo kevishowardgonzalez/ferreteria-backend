@@ -4,7 +4,7 @@ AGENTS.md — Ferretería Los Maestros
 - Institución: Duoc UC.
 - Carrera: Ingeniería en Informática.
 - Asignatura: Desarrollo FullStack II.
-- Evaluación: Evaluación Parcial 3.
+- Evaluación: Examen Final Transversal DSY1104, con continuidad de las evaluaciones parciales.
 - Repositorio backend: https://github.com/kevishowardgonzalez/ferreteria-backend
 El objetivo es desarrollar un sistema Full Stack funcional, seguro, integrado y documentado, respetando los contenidos impartidos en clases y los requisitos de la evaluación.
 
@@ -17,6 +17,7 @@ Antes de implementar modificaciones, revisar los documentos disponibles en la ca
 - Guía 16.
 - Guía 17.
 - Guía 18.
+- Instrucciones y pauta del EFT DSY1104, cuando estén disponibles localmente.
 - Otros documentos académicos proporcionados por el docente.
 Las instrucciones oficiales del profesor y la rúbrica tienen prioridad sobre cualquier propuesta técnica.
 

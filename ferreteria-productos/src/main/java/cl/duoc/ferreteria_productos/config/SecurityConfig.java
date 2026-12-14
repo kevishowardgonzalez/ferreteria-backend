@@ -42,7 +42,7 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html").permitAll()
-                        // El catálogo de productos es público para que cualquiera pueda verlo
+                        // El listado y el detalle del catálogo requieren una sesión autenticada.
                         .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/{id}").authenticated()
                         // Las escrituras del catálogo son administrativas.
                         .requestMatchers(HttpMethod.POST, "/api/productos").hasRole("ADMIN")
