@@ -4,6 +4,7 @@ import cl.duoc.ferreteria_productos.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -31,6 +32,7 @@ public class SecurityConfig {
     }
 
     @Bean
+    @Order(2)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
@@ -42,12 +44,10 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html").permitAll()
-                        // El listado y el detalle del catálogo requieren una sesión autenticada.
-                        .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/{id}").authenticated()
-                        // Las escrituras del catálogo son administrativas.
-                        .requestMatchers(HttpMethod.POST, "/api/productos").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/productos/{id}").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/productos/{id}").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/productos", "/api/v1/productos/{id}").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/productos").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/productos/{id}").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/productos/{id}").hasRole("ADMIN")
                         .anyRequest().denyAll()
                 )
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, error) -> ErrorSeguridad.noAutenticado(response))

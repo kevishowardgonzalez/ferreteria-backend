@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/productos")
+@RequestMapping("/api/v1/productos")
 @Tag(name = "Productos", description = "Catálogo de productos")
 public class ProductoController {
 
@@ -65,7 +65,7 @@ public class ProductoController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         service.eliminar(id);
-        return ResponseEntity.noContent().build(); // Devuelve 204 No Content
+        return ResponseEntity.noContent().build();
     }
 
     private void validarGestion(boolean gestion, Authentication identidad) {

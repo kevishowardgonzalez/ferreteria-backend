@@ -17,11 +17,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 public class SeguridadLectura {
-    private static final Pattern RUTA = Pattern.compile("/api/productos/[0-9]+");
+    private static final Pattern RUTA = Pattern.compile("/api/v1/productos/[0-9]+");
     private static final String CABECERA = "X-Lectura-Servicio";
 
     @Bean
-    @Order(2)
+    @Order(1)
     SecurityFilterChain cadenaLectura(HttpSecurity http,
             @Value("${LECTURA_PRODUCTOS_SECRET:}") String secreto) throws Exception {
         byte[] esperado = secreto.getBytes(StandardCharsets.UTF_8);
