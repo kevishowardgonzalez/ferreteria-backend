@@ -42,7 +42,11 @@ public class RolService {
 
     public Rol actualizar(Long id, RolRequest req) {
         Rol rol = buscar(id);
-        rol.setNombre(req.getNombre().trim().toUpperCase());
+        String nombre = req.getNombre().trim().toUpperCase();
+        if (repository.existsByNombreIgnoreCaseAndIdNot(nombre, id)) {
+            throw new ReglaNegocioException("El rol ya existe: " + nombre);
+        }
+        rol.setNombre(nombre);
         rol.setDescripcion(req.getDescripcion().trim());
         if (req.getActivo() != null) {
             rol.setActivo(req.getActivo());
