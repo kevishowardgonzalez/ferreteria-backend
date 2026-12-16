@@ -33,36 +33,36 @@ class ProductosHttpTests {
 
     @Test
     void visitanteNoPuedeLeerNiEscribir() throws Exception {
-        mvc.perform(get("/api/productos")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/productos").param("gestion", "true")).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/productos").contentType("application/json").content("{}"))
+        mvc.perform(get("/api/v1/productos")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/productos").param("gestion", "true")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/productos").contentType("application/json").content("{}"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     @WithMockUser(roles = "VENDEDOR")
     void vendedorPuedeConsultarPeroNoEscribir() throws Exception {
-        mvc.perform(get("/api/productos")).andExpect(status().isOk());
-        mvc.perform(get("/api/productos").param("gestion", "true")).andExpect(status().isForbidden());
-        mvc.perform(post("/api/productos").contentType("application/json").content("{}"))
+        mvc.perform(get("/api/v1/productos")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/productos").param("gestion", "true")).andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/productos").contentType("application/json").content("{}"))
                 .andExpect(status().isForbidden());
-        mvc.perform(put("/api/productos/1").contentType("application/json").content("{}"))
+        mvc.perform(put("/api/v1/productos/1").contentType("application/json").content("{}"))
                 .andExpect(status().isForbidden());
-        mvc.perform(delete("/api/productos/1")).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/productos/1")).andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "CLIENTE")
     void clientePuedeConsultarPeroNoEscribir() throws Exception {
-        mvc.perform(get("/api/productos")).andExpect(status().isOk());
-        mvc.perform(post("/api/productos").contentType("application/json").content("{}"))
+        mvc.perform(get("/api/v1/productos")).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/productos").contentType("application/json").content("{}"))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     void persisteYValidaLasOperacionesDelServicio() throws Exception {
-        String base = "/api/productos";
+        String base = "/api/v1/productos";
         String producto = """
                 {"nombre":"Martillo QA","categoria":"Manual QA","precio":8990.50,"stock":7,"descripcion":"Prueba"}
                 """;
@@ -92,7 +92,7 @@ class ProductosHttpTests {
     @Test
     @WithMockUser(roles = "ADMIN")
     void validaLaAsignacionYConservaElVinculoEnRenombresYBajas() throws Exception {
-        String base = "/api/productos";
+        String base = "/api/v1/productos";
         String solicitud = """
                 {"nombre":"Prueba categoriaId","categoriaId":10,"precio":1000}
                 """;

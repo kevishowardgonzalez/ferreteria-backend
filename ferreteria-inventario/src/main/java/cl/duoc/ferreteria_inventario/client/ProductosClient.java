@@ -28,7 +28,7 @@ public class ProductosClient {
     public void validarVigencia(Long productoId) {
         ProductoCatalogo producto;
         try {
-            producto = cliente.get().uri("/api/productos/{id}", productoId)
+            producto = cliente.get().uri("/api/v1/productos/{id}", productoId)
                     .retrieve().body(ProductoCatalogo.class);
         } catch (RestClientResponseException e) {
             if (e.getStatusCode().value() == 404) {
