@@ -32,7 +32,7 @@ public class CatalogoClient {
     }
 
     public ProductoOficial obtenerProducto(Long id) {
-        ProductoCatalogo producto = consultar(productos, "/api/productos/{id}", id,
+        ProductoCatalogo producto = consultar(productos, "/api/v1/productos/{id}", id,
                 ProductoCatalogo.class, "Productos");
         if (!id.equals(producto.id()) || producto.nombre() == null || producto.nombre().isBlank()
                 || producto.precio() == null || producto.precio().signum() < 0) {

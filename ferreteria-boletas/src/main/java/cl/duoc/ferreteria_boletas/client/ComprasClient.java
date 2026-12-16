@@ -61,7 +61,7 @@ public class ComprasClient {
 
     public Optional<Producto> producto(Long id) {
         try {
-            var producto = productos.get().uri("/api/productos/{id}", id).retrieve().body(Producto.class);
+            var producto = productos.get().uri("/api/v1/productos/{id}", id).retrieve().body(Producto.class);
             if (producto == null || !id.equals(producto.id()) || producto.nombre() == null
                     || producto.nombre().isBlank() || producto.precio() == null) {
                 throw new RestClientException("Respuesta de Productos incompleta");
